@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Google Hacking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1D1D1F;--soft:#6E6E73;--bg:#fff;--alt:#F5F5F7;--line:#D2D2D7;--blue:#0066CC;--red:#C4281C;
+--sans:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Helvetica,Arial,sans-serif;
+--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.5;font-size:clamp(17px,1.2vw,20px);-webkit-font-smoothing:antialiased}
+section{padding:clamp(6rem,16vh,12rem) 0;scroll-margin-top:44px}
+section.alt{background:var(--alt)}
+.c{max-width:1120px;margin:0 auto;padding:0 6vw}
+nav{position:fixed;top:0;left:0;right:0;height:44px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);z-index:9;display:flex;align-items:center;justify-content:space-between;padding:0 6vw;font-size:.78rem}
+nav b{font-weight:600}
+nav div{display:flex;gap:1.6rem}
+nav a{color:var(--soft);text-decoration:none}
+nav a:hover{color:var(--ink)}
+h1{font-size:clamp(3rem,9vw,8rem);font-weight:700;letter-spacing:-.045em;line-height:1}
+h2{font-size:clamp(2.1rem,5vw,4rem);font-weight:700;letter-spacing:-.035em;line-height:1.05}
+h3{font-size:1.25rem;font-weight:600;letter-spacing:-.01em}
+.lead{font-size:clamp(1.2rem,2vw,1.7rem);color:var(--soft);line-height:1.35;letter-spacing:-.01em;max-width:30ch}
+.center{text-align:center}.center .lead{margin:1.5rem auto 0}
+p{color:var(--soft)}p+p{margin-top:.8em}
+.split{display:grid;grid-template-columns:5fr 7fr;gap:6vw;align-items:center}
+.split.r{grid-template-columns:7fr 5fr}
+@media(max-width:850px){.split,.split.r{grid-template-columns:1fr;gap:2.5rem}nav div{gap:.9rem}nav b{display:none}}
+.mono,code{font-family:var(--mono)}code{font-size:.88em;color:var(--ink)}
+.frame{aspect-ratio:var(--r,16/10);background:#E8E8ED;border-radius:22px;position:relative;overflow:hidden;display:grid;place-items:center;text-align:center;padding:1.5rem;color:#86868B;font-size:.85rem}
+.frame img,.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame span{max-width:30ch}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:3rem}
+th{text-align:left;font-weight:600;padding:.8rem 1rem .8rem 0;border-bottom:1px solid var(--ink)}
+td{padding:.8rem 1rem .8rem 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+td:first-child{color:var(--ink);font-weight:500}
+.tw{overflow-x:auto}
+/* sandbox */
+.sb{background:var(--bg);border-radius:22px;padding:clamp(1.5rem,4vw,3rem);margin-top:3rem;box-shadow:0 0 0 1px var(--line)}
+.bar{display:flex;gap:.6rem;align-items:center;background:var(--alt);border-radius:999px;padding:.35rem .4rem .35rem 1.3rem}
+.bar input{flex:1;min-width:0;border:0;background:none;font:inherit;font-family:var(--mono);font-size:.95rem;color:var(--ink);outline:0;padding:.6rem 0}
+.bar:focus-within{box-shadow:0 0 0 2px var(--blue)}
+.pill,.chip{font:inherit;border:0;cursor:pointer;border-radius:999px}
+.pill{background:var(--blue);color:#fff;padding:.55rem 1.2rem;font-size:.85rem;text-decoration:none;white-space:nowrap}
+.pill:hover{background:#0057B0}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.4rem 0}
+.chip{font-family:var(--mono);font-size:.82rem;background:var(--alt);color:var(--ink);padding:.45rem .9rem}
+.chip:hover{background:#E8E8ED}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.exp{list-style:none;padding:0;min-height:3rem}
+.exp li{display:grid;grid-template-columns:minmax(8ch,16ch) 1fr;gap:1rem;padding:.55rem 0;border-top:1px solid var(--line);font-size:.92rem;color:var(--soft)}
+.exp li:first-child{border-top:0}
+.exp .empty{display:block}
+.link{background:none;border:0;color:var(--blue);font:inherit;font-size:.9rem;cursor:pointer;padding:0}
+.link:hover{text-decoration:underline}
+/* anatomy */
+.dork{font-family:var(--mono);font-size:clamp(.95rem,2.3vw,1.7rem);line-height:2.1;margin-top:2.5rem}
+.dork button{font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid var(--line);padding:0 .1em;margin-right:.35em;cursor:pointer}
+.dork button:hover{border-color:var(--blue)}
+.dork button.on{border-color:var(--blue);color:var(--blue)}
+#part{margin-top:1.5rem;min-height:5.5rem;max-width:62ch;font-size:1.1rem;color:var(--ink)}
+/* rows */
+.row{display:grid;grid-template-columns:4fr 5fr 3fr;gap:2rem;padding:1.6rem 0;border-top:1px solid var(--line);align-items:baseline}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row .mono{font-size:.8rem;color:var(--soft);word-break:break-word}
+.k{color:var(--red);font-weight:600}
+@media(max-width:850px){.row{grid-template-columns:1fr;gap:.5rem}}
+.big{font-size:clamp(1.5rem,3.4vw,2.8rem);font-weight:600;letter-spacing:-.025em;line-height:1.15;max-width:22ch}
+.fine{font-size:.78rem;color:var(--soft)}
+/* reveal */
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s ease}
+.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}}
+footer{padding:3rem 0 4rem;font-size:.78rem;color:var(--soft);background:var(--alt)}
+</style>
+</head>
+<body>
+<nav><b>Advanced Google Hacking</b><div><a href="#uvod">Úvod</a><a href="#operatory">Operátory</a><a href="#unik">Úniky</a><a href="#obrana">Obrana</a></div></nav>
+
+<section style="padding-top:clamp(9rem,26vh,16rem)"><div class="c center">
+  <h1 class="rv">Advanced<br>Google Hacking</h1>
+  <p class="lead rv">Vyhledávač nic neprolamuje. Jen ukazuje, co jsme sami nechali otevřené.</p>
+  <p class="fine rv" style="margin-top:3rem">Marek Prucek, Petr Juřík · Základy bezpečnosti v komunikacích · VŠB – TU Ostrava, FEI</p>
+</div></section>
+
+<section id="uvod" class="alt"><div class="c split">
+  <div class="rv">
+    <h2>Pasivní. Legální. Nebezpečně účinné.</h2>
+    <p style="margin-top:1.5rem"><b style="color:var(--ink)">Google Dorking</b> je OSINT technika: pokročilé operátory z indexu Google vytáhnou data, která správci serverů zveřejnili omylem.</p>
+    <p>Hledat je legální. Použít nalezené heslo nebo klíč už ne – v Česku to řeší § 230 trestního zákoníku.</p>
+  </div>
+  <div class="frame rv" style="--r:4/3"><img src="ukazka_1.png" alt="" onerror="this.remove()"><span>Sem patří ukazka_1.png<br>(např. tvůj screenshot GHDB)</span></div>
+</div></section>
+
+<section><div class="c split r">
+  <div class="frame rv" style="--r:16/11"><span>Sem patří schéma nebo ukazka_2.png<br>(indexace: server → crawler → analytik)</span></div>
+  <div class="rv">
+    <h2>Od chyby k indexu za pár hodin.</h2>
+    <p style="margin-top:1.5rem">Google web neprohledává živě, ale ptá se vlastního indexu, který plní roboti.</p>
+    <p>Správce zapomene na zálohu, robot ji zapíše, analytik ji najde. V logu cílového serveru: nula paketů.</p>
+    <p>Základy položil Johnny Long v roce 2001. Dnes je to Google Hacking Database na Exploit-DB, čtrnáct kategorií a každý den nové dotazy.</p>
+  </div>
+</div></section>
+
+<section class="alt"><div class="c">
+  <div class="center rv"><h2>Tři nástroje, tři pohledy.</h2><p class="lead">Google hledá obsah. Ostatní hledají zařízení a kód.</p></div>
+  <div class="tw rv"><table>
+    <tr><th>Nástroj</th><th>Co indexuje</th><th>K čemu v bezpečnosti</th></tr>
+    <tr><td>Google (Dorks, GHDB)</td><td>Stránky, dokumenty, soubory, adresáře</td><td>Uniklé .env, .sql, .log, otevřené složky, login portály</td></tr>
+    <tr><td>Shodan / Censys</td><td>Síťová zařízení, porty, bannery, TLS certifikáty</td><td>Vystavené databáze, průmyslové systémy, IP kamery</td></tr>
+    <tr><td>GitHub Code Search</td><td>Veřejné repozitáře a commity</td><td>Zapomenuté API tokeny, klíče a hesla v kódu</td></tr>
+  </table></div>
+</div></section>
+
+<section id="operatory"><div class="c">
+  <div class="center rv"><h2>Osm operátorů.<br>Nekonečno dotazů.</h2><p class="lead">Síla je v řetězení: každý operátor ubere balast.</p></div>
+  <div class="tw rv"><table>
+    <tr><th>Operátor</th><th>Co dělá</th><th>Příklad</th></tr>
+    <tr><td class="mono">"fráze"</td><td>Přesná shoda slovního spojení</td><td class="mono">"Index of /backup"</td></tr>
+    <tr><td class="mono">- a |</td><td>Vyloučí výraz, nebo povolí jednu z možností</td><td class="mono">ext:env -github (DB_PASS | SECRET)</td></tr>
+    <tr><td class="mono">*</td><td>Zástupný znak za neznámé slovo</td><td class="mono">"admin * password" ext:txt</td></tr>
+    <tr><td class="mono">site:</td><td>Omezí hledání na doménu</td><td class="mono">site:vsb.cz filetype:pdf</td></tr>
+    <tr><td class="mono">inurl:</td><td>Řetězec v adrese</td><td class="mono">inurl:/admin/login.php</td></tr>
+    <tr><td class="mono">intitle:</td><td>Slovo v titulku stránky</td><td class="mono">intitle:"index of"</td></tr>
+    <tr><td class="mono">intext:</td><td>Slovo v těle dokumentu</td><td class="mono">intext:"DB_PASSWORD" ext:env</td></tr>
+    <tr><td class="mono">ext: / filetype:</td><td>Filtr podle přípony</td><td class="mono">ext:sql "INSERT INTO users"</td></tr>
+  </table></div>
+
+  <div class="sb rv">
+    <h3>Dork Sandbox</h3>
+    <p style="margin-top:.3rem">Klikej na operátory. Dotaz se skládá sám a jde ho upravit i ručně.</p>
+    <div class="chips" id="chips"></div>
+    <div class="bar"><input id="qin" aria-label="Dotaz" placeholder="Začni kliknutím na operátor" autocomplete="off" spellcheck="false"><a class="pill" id="go" target="_blank" rel="noopener" href="#">Vyzkoušet v Google</a></div>
+    <ul class="exp" id="exp" style="margin-top:1.4rem"></ul>
+    <p class="fine" style="margin-top:1rem">Vyzkoušej si dotazy jen nad vlastní doménou (<code>site:</code>). Nic neotevírej ani nestahuj z cizích systémů.</p>
+  </div>
+</div></section>
+
+<section class="alt"><div class="c">
+  <div class="center rv"><h2>Rozeber ho.</h2><p class="lead">Klikni na část dotazu a uvidíš, co v něm dělá.</p></div>
+  <div class="dork rv center" id="dork">
+    <button data-t="intitle:">intitle:</button><button data-t="index">"index of"</button><button data-t="parent">"parent directory"</button><button data-t="or">(backup | admin | data)</button>
+  </div>
+  <p id="part" class="rv center" style="margin-left:auto;margin-right:auto"></p>
+</div></section>
+
+<section id="unik"><div class="c">
+  <div class="split rv">
+    <h2>Pět scénářů. Jedna příčina: lidský faktor.</h2>
+    <div class="frame" style="--r:16/10"><img src="ukazka_3.png" alt="" onerror="this.remove()"><span>Sem patří ukazka_3.png<br>(např. anonymizovaný výpis adresáře)</span></div>
+  </div>
+  <div style="margin-top:5rem" class="rv">
+    <div class="row"><h3>Logy a SQL dumpy<br><span class="k">Vysoké riziko</span></h3><p>Exporty databází a ladicí výpisy s uživateli a hesly, ležící ve veřejném webrootu.</p><span class="mono">"CREATE TABLE" "INSERT INTO" "password" ext:sql</span></div>
+    <div class="row"><h3>Výpis adresářů<br>Střední</h3><p>Chybí index.html a je zapnutý autoindex. Server ochotně vypíše všechny zálohy.</p><span class="mono">intitle:"index of" "parent directory"</span></div>
+    <div class="row"><h3>Otevřené FTP<br>Střední</h3><p>Anonymní přístup a indexace přes HTTP bránu.</p><span class="mono">intitle:"index of" inurl:ftp</span></div>
+    <div class="row"><h3>.env a SSH klíče<br><span class="k">Kritické riziko</span></h3><p>Hesla k databázím, API klíče, id_rsa a profily PuTTY. Nikdo neomezil přístup k tečkovým souborům.</p><span class="mono">ext:env "DB_PASSWORD"</span></div>
+    <div class="row"><h3>IP kamery<br>Střední</h3><p>Výchozí konfigurace zařízení bez vynucené autentizace.</p><span class="mono">inurl:/view/index.shtml</span></div>
+  </div>
+  <p class="fine rv" style="margin-top:1.5rem">Ukázky v práci jsou anonymizované ilustrační rekonstrukce, ne skutečné cizí servery.</p>
+</div></section>
+
+<section class="alt"><div class="c split r">
+  <div class="rv">
+    <h2>robots.txt není zámek.</h2>
+    <p style="margin-top:1.5rem">Soubor říká slušným robotům, kam nechodit. Je ale veřejně čitelný, takže z něj útočník dělá mapu skrytých administrací a záloh.</p>
+    <p>Co nemá být vidět, se nezakazuje. Chrání se na úrovni serveru a přihlášením.</p>
+  </div>
+  <div class="frame rv" style="--r:4/3;background:#1D1D1F;color:#F5F5F7;text-align:left;place-items:center start;font-family:var(--mono);font-size:clamp(.8rem,1.6vw,1.05rem);line-height:1.8;padding:2.5rem">
+    <div>User-agent: *<br>Disallow: /admin/<br>Disallow: /backup/<br>Disallow: /db_zaloha/<br><span style="color:#86868B"># zákaz = seznam toho nejzajímavějšího</span></div>
+  </div>
+</div></section>
+
+<section id="obrana"><div class="c">
+  <div class="center rv"><h2>Čtyři vrstvy obrany.</h2></div>
+  <div style="margin-top:4rem" class="rv">
+    <div class="row"><h3>Pořádek na serveru</h3><p>Zálohy, .env a logy mimo webroot. Výpis adresářů vypnout.</p><span class="mono">Options -Indexes</span></div>
+    <div class="row"><h3>Přístup jen pro oprávněné</h3><p>Administrace, kamery a interní portály za silným přihlášením, VPN nebo IP filtrem.</p><span class="mono">401 / 403</span></div>
+    <div class="row"><h3>Indexace pod kontrolou</h3><p>Nespoléhat na robots.txt. Neveřejné cesty chránit HTTP hlavičkou.</p><span class="mono">X-Robots-Tag: noindex</span></div>
+    <div class="row"><h3>Vlastní audit</h3><p>Pravidelně projít vlastní doménu a nechat nechtěné adresy odstranit v Google Search Console.</p><span class="mono">site:domena.cz ext:env | ext:sql</span></div>
+  </div>
+  <div class="frame rv" style="--r:21/9;margin-top:5rem"><video src="demo_video.mp4" controls preload="none" onerror="this.remove()"></video><span>Sem patří demo_video.mp4<br>(např. audit vlastní domény)</span></div>
+</div></section>
+
+<section class="alt"><div class="c center">
+  <p class="big rv" style="margin:0 auto">Většina úniků není chyba v kódu. Je to zapomenutá záloha.</p>
+  <p class="lead rv" style="margin-top:2rem">Pravidelný pasivní audit vlastní domény patří ke správě každého veřejného webu.</p>
+</div></section>
+
+<footer><div class="c">Zdroje: J. Long, Google Hacking for Penetration Testers (Syngress, 2015) · Exploit-DB, Google Hacking Database · OWASP WSTG-INFO-01 · Google Search Central, robots.txt · zákon č. 40/2009 Sb., § 230</div></footer>
+
+<script>
+document.documentElement.classList.add('js');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+const ops=[
+ ['site:','site:vsb.cz','Omezí hledání na jednu doménu.'],
+ ['ext:','ext:log','Jen soubory s touto příponou.'],
+ ['intitle:','intitle:"index of"','Slova v titulku, typické pro výpis složek.'],
+ ['inurl:','inurl:admin','Řetězec přímo v adrese.'],
+ ['intext:','intext:"password"','Slova v těle dokumentu.'],
+ ['"fráze"','"parent directory"','Přesná shoda slovního spojení.'],
+ ['- vyloučit','-github','Vyřadí výsledky s tímto výrazem.'],
+ ['| nebo','(backup | admin)','Stačí jedna z možností.']];
+const chips=document.getElementById('chips'),qin=document.getElementById('qin'),exp=document.getElementById('exp'),go=document.getElementById('go');
+const used=[];
+ops.forEach((o,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=o[0];
+ b.onclick=()=>{qin.value=(qin.value.trim()+' '+o[1]).trim();used.push(i);render()};chips.appendChild(b)});
+const clr=document.createElement('button');clr.className='link';clr.textContent='Smazat';clr.onclick=()=>{qin.value='';used.length=0;render()};chips.appendChild(clr);
+qin.oninput=()=>render(true);
+function render(typed){
+ go.href=qin.value.trim()?'https://www.google.com/search?q='+encodeURIComponent(qin.value.trim()):'#';
+ go.style.opacity=qin.value.trim()?1:.4;
+ exp.innerHTML='';
+ (typed?[]:used).forEach(i=>{const li=document.createElement('li');const c=document.createElement('code');c.textContent=ops[i][1];const s=document.createElement('span');s.textContent=ops[i][2];li.append(c,s);exp.appendChild(li)});
+ if(typed&&qin.value.trim()){const li=document.createElement('li');li.innerHTML='<code>ruční úprava</code><span>Dotaz je upravený ručně, vysvětlivky se ukazují jen u kliknutých operátorů.</span>';exp.appendChild(li)}
+}
+render();
+
+const parts={
+ 'intitle:':'Operátor: hledá jen stránky, které mají zadaný text v titulku (HTML značka title).',
+ index:'Přesná fráze „index of“. Tak se jmenuje automaticky vygenerovaný výpis složky na Apache, Nginx nebo IIS.',
+ parent:'Odkaz „Parent Directory“ se objeví v každém takovém výpisu. Odfiltruje stránky, které jen zmiňují slovo index.',
+ or:'Zúží výsledek na složky, jejichž obsah napovídá zálohy, administraci nebo data. Znak | znamená „nebo“.'};
+const d=document.getElementById('dork'),pt=document.getElementById('part');
+d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pt.textContent=parts[b.dataset.t]});
+pt.textContent='Čtyři části, jedna cílená otázka: kde jsou veřejně otevřené složky se zálohami?';
+</script>
+</body>
+</html>
